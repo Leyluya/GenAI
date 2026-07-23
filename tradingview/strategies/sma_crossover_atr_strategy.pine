@@ -1,0 +1,36 @@
+//@version=5
+strategy("SMA Crossover Strategy (ATR SL/TP)", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=2)
+
+// Inputs
+fastLen = input.int(10, "Fast SMA")
+slowLen = input.int(50, "Slow SMA")
+atrLen = input.int(14, "ATR Length")
+atrMultSL = input.float(1.5, "ATR SL Multiplier")
+tpAtrMult = input.float(3.0, "TP ATR Multiplier")
+useTrailing = input.bool(false, "Use trailing stop")
+
+// Indicators
+smaFast = ta.sma(close, fastLen)
+smaSlow = ta.sma(close, slowLen)
+atr = ta.atr(atrLen)
+
+// Signals
+longSignal = ta.crossover(smaFast, smaSlow)
+shortSignal = ta.crossunder(smaFast, smaSlow)
+
+// Entry & exit
+if (longSignal)
+    stopPrice = close - atr * atrMultSL
+    limitPrice = close + atr * tpAtrMult
+    strategy.entry("Long", strategy.long)
+    strategy.exit("Long Exit", from_entry="Long", stop=stopPrice, limit=limitPrice, trail_points = useTrailing ? atr * atrMultSL : na)
+
+if (shortSignal)
+    stopPrice = close + atr * atrMultSL
+    limitPrice = close - atr * tpAtrMult
+    strategy.entry("Short", strategy.short)
+    strategy.exit("Short Exit", from_entry="Short", stop=stopPrice, limit=limitPrice, trail_points = useTrailing ? atr * atrMultSL : na)
+
+// Plot
+plot(smaFast, color=color.orange)
+plot(smaSlow, color=color.blue)

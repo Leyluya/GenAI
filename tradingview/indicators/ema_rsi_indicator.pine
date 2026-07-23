@@ -1,0 +1,31 @@
+//@version=5
+indicator("EMA Cross + RSI Filter", overlay=true)
+
+// Inputs
+fastLen = input.int(9, "Fast EMA")
+slowLen = input.int(21, "Slow EMA")
+rsiLen  = input.int(14, "RSI Length")
+rsiThresh = input.int(50, "RSI Threshold")
+showSignals = input.bool(true, "Show signals")
+
+// Price + indicators
+price = close
+emaFast = ta.ema(price, fastLen)
+emaSlow = ta.ema(price, slowLen)
+rsi = ta.rsi(price, rsiLen)
+
+// Conditions
+bullCross = ta.crossover(emaFast, emaSlow) and rsi > rsiThresh
+bearCross = ta.crossunder(emaFast, emaSlow) and rsi < rsiThresh
+
+// Plot EMAs
+plot(emaFast, color=color.orange, title="EMA Fast")
+plot(emaSlow, color=color.blue, title="EMA Slow")
+
+// Plot signals
+plotshape(showSignals and bullCross, title="Buy", location=location.belowbar, color=color.green, style=shape.triangleup, size=size.small)
+plotshape(showSignals and bearCross, title="Sell", location=location.abovebar, color=color.red, style=shape.triangledown, size=size.small)
+
+// Alerts
+alertcondition(bullCross, title="Buy Signal", message='{"type":"buy","symbol":"{{ticker}}","time":"{{time}}","price":"{{close}}","strategy":"EMA+RSI"}')
+alertcondition(bearCross, title="Sell Signal", message='{"type":"sell","symbol":"{{ticker}}","time":"{{time}}","price":"{{close}}","strategy":"EMA+RSI"}')

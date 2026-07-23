@@ -1,0 +1,38 @@
+//@version=5
+strategy("Supertrend Strategy (basic)", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=1)
+
+atrLen = input.int(10, "ATR Length")
+mult = input.float(3.0, "Multiplier")
+atr = ta.atr(atrLen)
+hl2 = (high + low) / 2
+upper = hl2 + mult * atr
+lower = hl2 - mult * atr
+var float trendUpper = na
+var float trendLower = na
+var int trend = 0
+trendUpper := nz(trendUpper[1])
+trendLower := nz(trendLower[1])
+
+if close > trendUpper[1]
+    trend := 1
+    trendLower := lower
+    trendUpper := na
+else if close < trendLower[1]
+    trend := -1
+    trendUpper := upper
+    trendLower := na
+else
+    trend := nz(trend[1])
+    trendUpper := trendUpper
+    trendLower := trendLower
+
+plot(trend == 1 ? trendLower : na, color=color.green, style=plot.style_linebr)
+plot(trend == -1 ? trendUpper : na, color=color.red, style=plot.style_linebr)
+
+longCond = trend == 1 and trend[1] != 1
+shortCond = trend == -1 and trend[1] != -1
+
+if (longCond)
+    strategy.entry("Long", strategy.long)
+if (shortCond)
+    strategy.entry("Short", strategy.short)

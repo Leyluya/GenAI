@@ -1,0 +1,18 @@
+//@version=5
+indicator("VWAP + MACD", overlay=true)
+
+// VWAP
+vwapVal = ta.vwap(hlc3)
+plot(vwapVal, color=color.yellow, title="VWAP")
+
+// MACD
+[macdLine, signalLine, hist] = ta.macd(close, 12, 26, 9)
+plot(macdLine, color=color.aqua, title="MACD")
+plot(signalLine, color=color.orange, title="Signal")
+plot(hist, style=plot.style_columns, color = hist>=0?color.green:color.red, title="MACD Hist")
+
+// Simple alert on MACD cross
+macdBull = ta.crossover(macdLine, signalLine)
+macdBear = ta.crossunder(macdLine, signalLine)
+alertcondition(macdBull, title="MACD Bull", message='{"type":"buy","symbol":"{{ticker}}","time":"{{time}}","price":"{{close}}","strategy":"VWAP+MACD"}')
+alertcondition(macdBear, title="MACD Bear", message='{"type":"sell","symbol":"{{ticker}}","time":"{{time}}","price":"{{close}}","strategy":"VWAP+MACD"}')

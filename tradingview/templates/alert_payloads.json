@@ -1,0 +1,4 @@
+{
+  "ema_rsi": {"message":"{\"type\":\"signal\",\"strategy\":\"EMA+RSI\",\"action\":\"{{condition}}\",\"symbol\":\"{{ticker}}\",\"time\":\"{{time}}\",\"price\":\"{{close}}\"}"},
+  "vwap_macd": {"message":"{\"type\":\"signal\",\"strategy\":\"VWAP+MACD\",\"action\":\"{{condition}}\",\"symbol\":\"{{ticker}}\",\"time\":\"{{time}}\",\"price\":\"{{close}}\"}"}
+}

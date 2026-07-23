@@ -1,0 +1,14 @@
+//@version=5
+indicator("MultiTF Trend Filter", overlay=true)
+
+higherTF = input.timeframe("240", "Higher Timeframe")
+maLen = input.int(50, "HTF MA length")
+htfMA = request.security(syminfo.tickerid, higherTF, ta.sma(close, maLen))
+plot(htfMA, color=color.purple, title="HTF MA")
+
+bullHTF = close > htfMA
+plotshape(bullHTF, title="HTF Bull", location=location.top, color=color.green, style=shape.labelup, text="HTF↑", size=size.tiny)
+plotshape(not bullHTF, title="HTF Bear", location=location.top, color=color.red, style=shape.labeldown, text="HTF↓", size=size.tiny)
+
+// Export condition helper
+// Use this script as a filter: only take trades that align with HTF trend
